@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCAB Virtual Shop - E-Commerce</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo" onclick="navigateTo('landing')">UCAB Store</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="navigateTo('landing')">Inicio</a></li>
+                <li><a href="#" onclick="navigateTo('catalog')">Catálogo</a></li>
+                <li id="nav-profile-link" class="hidden"><a href="#" onclick="navigateTo('profile')">Perfil</a></li>
+                <li id="nav-admin-link" class="hidden"><a href="#" onclick="navigateTo('admin')">Panel Admin</a></li>
+                <li><a href="#" id="auth-nav-btn" onclick="navigateTo('auth')">Iniciar Sesión</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" title="Cambiar Tema">🌙</button>
+                <div class="cart-icon-container" onclick="navigateTo('cart')">
+                    🛒 <span id="cart-count">0</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="app-container">
+        <section id="view-landing" class="view">
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <h1>Experiencia Premium de Compra</h1>
+                    <p>Explora los mejores productos con la velocidad y fluidez que te mereces, con o sin conexión.</p>
+                    <button class="cta-btn" onclick="navigateTo('catalog')">Ver Catálogo</button>
+                </div>
+            </div>
+            
+            <section class="benefits-grid">
+                <div class="benefit-card"><h3>📦 Envíos Rápidos</h3><p>Directo a tu dirección de envío guardada.</p></div>
+                <div class="benefit-card"><h3>🔒 Compra Segura</h3><p>Pasarela simulada con encriptación local.</p></div>
+                <div class="benefit-card"><h3>⚡ Modo Offline</h3><p>Sigue comprando incluso sin internet.</p></div>
+            </section>
+
+            <section class="featured-section">
+                <h2>Productos Destacados</h2>
+                <div id="featured-products-container" class="products-grid"></div>
+            </section>
+
+            <section class="testimonials-section">
+                <h2>Lo que dicen nuestros clientes</h2>
+                <div class="testimonials-container">
+                    <div class="testimonial-card"><p>"¡Excelente interfaz, super rápida!"</p><strong>- Alejandro M.</strong></div>
+                    <div class="testimonial-card"><p>"Pude realizar mi pedido sin señal en el metro y se procesó al salir."</p><strong>- Sofia T.</strong></div>
+                </div>
+            </section>
+
+            <section class="newsletter-section">
+                <h3>Suscríbete a nuestro Newsletter</h3>
+                <form id="newsletter-form">
+                    <input type="email" id="newsletter-email" placeholder="Tu correo electrónico" required>
+                    <button type="submit">Suscribirse</button>
+                </form>
+            </section>
+        </section>
+
+        <section id="view-auth" class="view hidden">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button id="tab-login" class="active" onclick="toggleAuthTab('login')">Ingresar</button>
+                    <button id="tab-register" onclick="toggleAuthTab('register')">Registrarse</button>
+                </div>
+
+                <form id="login-form" class="auth-form">
+                    <h2>Iniciar Sesión</h2>
+                    <input type="email" id="login-email" placeholder="Correo electrónico" required>
+                    <input type="password" id="login-password" placeholder="Contraseña" required>
+                    <button type="submit" class="btn-block">Entrar</button>
+                    <p class="switch-form-text"><a href="#" onclick="toggleForgotPassword(true)">¿Olvidaste tu contraseña?</a></p>
+                </form>
+
+                <form id="register-form" class="auth-form hidden">
+                    <h2>Crear Cuenta</h2>
+                    <input type="text" id="register-name" placeholder="Nombre Completo" required>
+                    <input type="email" id="register-email" placeholder="Correo electrónico" required>
+                    <input type="password" id="register-password" placeholder="Contraseña" required>
+                    <select id="register-role" required>
+                        <option value="Cliente">Rol: Cliente</option>
+                        <option value="Administrador">Rol: Administrador</option>
+                    </select>
+                    <button type="submit" class="btn-block">Registrarse</button>
+                </form>
+
+                <div id="recovery-form" class="auth-form hidden">
+                    <h2>Recuperar Contraseña</h2>
+                    <p>Introduce tu correo para restablecer tu credencial localmente.</p>
+                    <input type="email" id="recovery-email" placeholder="Correo electrónico registrados">
+                    <button type="button" class="btn-block" onclick="handlePasswordRecovery()">Reestablecer</button>
+                    <p class="switch-form-text"><a href="#" onclick="toggleForgotPassword(false)">Volver al Login</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-profile" class="view hidden">
+            <div class="profile-container">
+                <h2>Mi Perfil de Usuario</h2>
+                <div class="avatar-preview-container">
+                    <img id="profile-avatar-img" src="https://via.placeholder.com/150" alt="Avatar">
+                </div>
+                <form id="profile-form">
+                    <label>Nombre:</label>
+                    <input type="text" id="profile-name" required>
+                    <label>URL del Avatar:</label>
+                    <input type="url" id="profile-avatar-url" placeholder="https://ejemplo.com/avatar.jpg">
+                    <label>Dirección de Envío:</label>
+                    <textarea id="profile-address" rows="3" required></textarea>
+                    <button type="submit" class="btn-block">Guardar Cambios</button>
+                </form>
+                <hr>
+                <button onclick="handleLogout()" class="btn-block btn-secondary">Cerrar Sesión</button>
+            </div>
+        </section>
+
+        <section id="view-catalog" class="view hidden">
+            <div class="catalog-filters">
+                <input type="text" id="catalog-search" placeholder="Buscar productos en tiempo real...">
+                <select id="catalog-category">
+                    <option value="all">Todas las Categorías</option>
+                </select>
+                <div class="price-range">
+                    <label>Precio Max: $<span id="price-val">2000</span></label>
+                    <input type="range" id="catalog-price" min="0" max="2000" value="2000">
+                </div>
+            </div>
+            <div id="catalog-products-container" class="products-grid"></div>
+        </section>
+
+        <div id="product-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeProductModal()">&times;</span>
+                <div class="modal-body" id="modal-product-body">
+                    </div>
+                <hr>
+                <div class="feedback-section">
+                    <h3>Reseñas y Calificaciones</h3>
+                    <div id="product-reviews-list"></div>
+                    <form id="review-form">
+                        <label>Tu calificación:</label>
+                        <select id="review-rating" required>
+                            <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                            <option value="4">⭐⭐⭐⭐ (4)</option>
+                            <option value="3">⭐⭐⭐ (3)</option>
+                            <option value="2">⭐⭐ (2)</option>
+                            <option value="1">⭐ (1)</option>
+                        </select>
+                        <textarea id="review-comment" placeholder="Escribe tu comentario aquí..." rows="2" required></textarea>
+                        <button type="submit">Enviar Reseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <section id="view-cart" class="view hidden">
+            <h2>Tu Carrito de Compras</h2>
+            <div class="cart-layout">
+                <div id="cart-items-list" class="cart-items-container"></div>
+                <div class="checkout-summary-panel">
+                    <h3>Resumen de Compra</h3>
+                    <p>Subtotal: <span id="cart-subtotal">$0.00</span></p>
+                    <p>Total: <strong id="cart-total">$0.00</strong></p>
+                    <hr>
+                    <form id="checkout-form">
+                        <h3>Pasarela de Pago Simulada</h3>
+                        <input type="text" id="card-name" placeholder="Nombre en la Tarjeta" required>
+                        <input type="text" id="card-number" placeholder="Número de Tarjeta (16 dígitos)" pattern="\d{16}" required>
+                        <div class="form-row">
+                            <input type="text" id="card-expiry" placeholder="MM/AA" pattern="(0[1-2]|1[0-2])\/\d{2}" required>
+                            <input type="text" id="card-cvv" placeholder="CVV" pattern="\d{3}" required>
+                        </div>
+                        <button type="submit" class="btn-block btn-success">Generar Orden de Compra</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-admin" class="view hidden">
+            <h2>Panel de Control Administrativo</h2>
+            <div class="admin-tabs">
+                <button id="btn-admin-dash" class="active" onclick="switchAdminTab('dash')">Métricas</button>
+                <button id="btn-admin-crud" onclick="switchAdminTab('crud')">Inventario (CRUD)</button>
+                <button id="btn-admin-sales" onclick="switchAdminTab('sales')">Ventas</button>
+            </div>
+
+            <div id="admin-tab-dash" class="admin-subview">
+                <div class="metrics-grid">
+                    <div class="metric-box"><h3>Ingresos Totales</h3><p id="metric-revenue">$0.00</p></div>
+                    <div class="metric-box"><h3>Usuarios Registrados</h3><p id="metric-registered">0</p></div>
+                    <div class="metric-box"><h3>Usuarios Activos (Sesión)</h3><p id="metric-active">0</p></div>
+                </div>
+                <div class="top-products-box">
+                    <h3>Productos Más Vendidos</h3>
+                    <ul id="metric-top-products"></ul>
+                </div>
+            </div>
+
+            <div id="admin-tab-crud" class="admin-subview hidden">
+                <h3>Gestión de Productos</h3>
+                <form id="crud-form" class="crud-form-container">
+                    <input type="hidden" id="crud-id">
+                    <input type="text" id="crud-title" placeholder="Título del producto" required>
+                    <input type="text" id="crud-category" placeholder="Categoría" required>
+                    <input type="number" id="crud-price" step="0.01" placeholder="Precio ($)" required>
+                    <input type="url" id="crud-image" placeholder="URL de la Imagen" required>
+                    <textarea id="crud-description" placeholder="Descripción del Producto" required></textarea>
+                    <div class="form-buttons">
+                        <button type="submit" id="crud-submit-btn" class="btn-success">Crear Producto</button>
+                        <button type="button" onclick="resetCrudForm()" class="btn-secondary">Cancelar</button>
+                    </div>
+                </form>
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>ID</th><th>Imagen</th><th>Título</th><th>Categoría</th><th>Precio</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody id="admin-inventory-table"></tbody>
+                </table>
+            </div>
+
+            <div id="admin-tab-sales" class="admin-subview hidden">
+                <h3>Historial de Órdenes</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>ID Órden</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody id="admin-sales-table"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 UCAB Ingeniería en Informática. Programación Orientada a la Web.</p>
+            <div class="footer-links">
+                <a href="#">Facebook Falso</a> | <a href="#">Políticas de Privacidad</a>
+            </div>
+            <div id="connection-status" class="status-indicator online">
+                Conexión: <span id="status-text">Online</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
